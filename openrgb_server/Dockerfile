@@ -26,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxrandr2 \
     iproute2 \
     iputils-ping \
+    openssh-client \
     && ARCH="$(dpkg --print-architecture)" \
     && curl -fsSL -o /tmp/libddcutil.deb "http://deb.debian.org/debian/pool/main/d/ddcutil/libddcutil4_1.4.1-1_${ARCH}.deb" \
     && curl -fsSL -o /tmp/ddcutil.deb "http://deb.debian.org/debian/pool/main/d/ddcutil/ddcutil_1.4.1-1_${ARCH}.deb" \

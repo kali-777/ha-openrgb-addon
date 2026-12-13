@@ -1,11 +1,11 @@
-# Home Assistant Add-on: OpenRGB SDK Server & DDC/CI Monitor Control (`v1.1.9`)
+# Home Assistant App: OpenRGB SDK Server & DDC/CI Monitor Control (`v2.0.0`)
 
 [![Open your Home Assistant instance and show the add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fkali-777%2Fha-openrgb-addon)
 
 Run a headless **OpenRGB SDK Server (`v1.0+`)** and **Generic DDC/CI Hardware Monitor Controller** directly on **Home Assistant OS (HAOS)** (`amd64` / `aarch64` / `armv7`).
 
 Designed to provide two essential capabilities in a single unified daemon:
-1. **Generic DDC/CI Monitor Control via `/dev/i2c-*`**: Hardware input source switching (`HDMI-1`, `USB-C`, `DisplayPort-1`), hardware speaker volume (`VCP 0x62`), mute (`VCP 0x8D`), brightness (`VCP 0x10`), and contrast (`VCP 0x12`) with automatic Home Assistant MQTT Discovery (`select`, `number`, `switch`, `button` entities named `<vendor>_<model>_monitor_*`) and an embedded REST API (`port 6743`).
+1. **Generic DDC/CI Monitor Control (Local `/dev/i2c-*` + Multi-Host Remote SSH)**: Hardware input source switching (`HDMI-1`, `USB-C`, `DisplayPort-1`), hardware speaker volume (`VCP 0x62`), mute (`VCP 0x8D`), brightness (`VCP 0x10`), and contrast (`VCP 0x12`) with automatic Home Assistant MQTT Discovery (`select`, `number`, `switch`, `button` entities named `<vendor>_<model>_monitor_*`) and an embedded REST API (`port 6743`). Supports monitors attached directly to HAOS and/or to one or more remote Linux hosts over multiplexed SSH (`ControlMaster`).
 2. **RGB Hardware & Smart Light Bridging for LedFx**: Bridge direct USB RGB peripherals (HyperX DuoCast/QuadCast microphones, Razer keyboards) and Wi-Fi smart lights (Philips WiZ, Xiaomi Yeelight, TP-Link Kasa) to LedFx and Home Assistant 24/7 without needing your desktop PC turned on.
 
 ---
@@ -71,8 +71,8 @@ To sync real-time audio effects and music visualization with your OpenRGB device
    ```text
    https://github.com/kali-777/ha-openrgb-addon
    ```
-4. If already added, click **Check for updates** in the three dots menu, open **OpenRGB SDK Server**, and click **Update** to `v1.1.9`.
-5. Ensure **Protection mode** is toggled **OFF** on the add-on Info page.
+4. If already added, click **Check for updates** in the three dots menu, open **OpenRGB SDK Server**, and click **Update** to `v2.0.0`.
+5. For local `/dev/i2c-*` monitors, ensure **Protection mode** is toggled **OFF** on the App Info page. (Remote SSH DDC hosts do not require local I2C access.)
 
 ---
 
@@ -87,6 +87,14 @@ To sync real-time audio effects and music visualization with your OpenRGB device
   - `button.asus_va34vcpsr_monitor_switch_to_hdmi_1`
   - `button.asus_va34vcpsr_monitor_switch_to_usb_c`
   - `button.asus_va34vcpsr_monitor_switch_to_displayport_1`
+- **Multi-Host Remote SSH DDC/CI (`v2.0.0`)**:
+  - Control monitors attached to one or more remote Linux hosts (e.g., Ubuntu NUC, Raspberry Pi) using persistent SSH `ControlMaster` multiplexing (~10–20ms per command).
+  - Configure in the App UI:
+    - `ddc_include_local`: `false` (if no monitors are connected directly to HAOS) or `true` (hybrid local + remote)
+    - `ddc_ssh_hosts`: `["ubuntu@192.168.2.214"]` (supports `user@host` or `user@host:port`)
+    - `ddc_ssh_key_path`: `"/config/ssh/id_ed25519"` (maps to `/addon_configs/<repo>_openrgb_server/ssh/id_ed25519` on HAOS)
+    - `ddc_ssh_use_sudo`: `false` (set `true` only if the remote user is not in the `i2c` group)
+    - `ddc_preferred_bus`: `0` (`0` = auto-detect via `ddcutil detect`, or set an explicit I2C bus number such as `12` as fallback)
 - **Embedded REST API (`port 6743`)**:
   - `GET /displays`: JSON status of all detected displays
   - `GET /rescan`: Immediate synchronous hardware bus rescan and hotplug discovery

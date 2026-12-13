@@ -1,7 +1,7 @@
 name: "OpenRGB SDK Server"
-version: "1.4.1"
+version: "2.0.0"
 slug: "openrgb_server"
-description: "Headless OpenRGB SDK Server (v1.0+) & Generic DDC/CI Monitor Control for Home Assistant OS — supports direct USB HID, WiZ, Yeelight, Kasa, and automated DDC/CI monitor input switching, brightness, speaker volume & mute control."
+description: "Headless OpenRGB SDK Server (v1.0+) & Generic DDC/CI Monitor Control (Local + Multi-Host SSH) for Home Assistant OS — supports direct USB HID, WiZ, Yeelight, Kasa, and automated DDC/CI monitor input switching, brightness, speaker volume & mute control."
 url: "https://github.com/kali-777/ha-openrgb-addon"
 arch:
   - amd64
@@ -31,6 +31,11 @@ options:
   log_level: "info"
   list_devices_on_start: true
   enable_ddc: true
+  ddc_include_local: true
+  ddc_ssh_hosts: []
+  ddc_ssh_key_path: "/config/ssh/id_ed25519"
+  ddc_ssh_use_sudo: false
+  ddc_preferred_bus: 0
   ddc_port: 6743
   ddc_mqtt_discovery: true
   ddc_poll_interval: 60
@@ -48,6 +53,12 @@ schema:
   log_level: "list(trace|debug|info|warning|error)"
   list_devices_on_start: "bool"
   enable_ddc: "bool"
+  ddc_include_local: "bool"
+  ddc_ssh_hosts:
+    - "str"
+  ddc_ssh_key_path: "str?"
+  ddc_ssh_use_sudo: "bool"
+  ddc_preferred_bus: "int(0,255)"
   ddc_port: "port"
   ddc_mqtt_discovery: "bool"
   ddc_poll_interval: "int"

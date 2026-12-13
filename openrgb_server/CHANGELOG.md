@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-14
+
+### Added
+- **Multi-Host Remote SSH DDC/CI Monitor Control**:
+  - Added `openssh-client` to the App container so `ddcutil` can control monitors attached to one or more remote Linux hosts (e.g., Ubuntu NUC, Raspberry Pi) over SSH in addition to (or instead of) local HAOS `/dev/i2c-*` buses.
+  - Added persistent SSH `ControlMaster` multiplexing (`ControlPersist=600`, `UserKnownHostsFile=/config/ssh/known_hosts`) for ~10–20ms command latency without repeated SSH handshakes.
+  - Added new configuration options in `config.yaml`:
+    - `ddc_include_local` (`bool`, default `true`)
+    - `ddc_ssh_hosts` (`list[str]`, e.g. `["ubuntu@192.168.2.214"]`, supports `user@host` and `user@host:port`)
+    - `ddc_ssh_key_path` (`str`, default `"/config/ssh/id_ed25519"`)
+    - `ddc_ssh_use_sudo` (`bool`, default `false`)
+    - `ddc_preferred_bus` (`int`, `0` = auto-detect via `ddcutil detect`, or explicit fallback bus number)
+  - Preserves exact Home Assistant MQTT Discovery `device_id` and entity IDs when migrating a monitor from HAOS to a remote Linux host.
+  - Updated `/diag` REST endpoint to support `?host=<user@host>` diagnostics.
+  - Updated `run.sh` startup banner to log DDC local/SSH targets, auto-create `/config/ssh`, and enforce `chmod 600` on the configured SSH private key.
+
+### Fixed
+- **Accurate Terse `CNC` VCP Value Parsing**:
+  - Fixed `get_vcp()` terse parsing for Complex Non-Continuous (`CNC`) VCP codes (e.g., speaker volume `0x62` and audio mute `0x8D` returning `VCP 62 CNC x00 x64 x00 x5a`), computing `(sh << 8) | sl` instead of reading the first hex byte (`x00`).
+
+---
+
 ## [1.4.1] - 2026-11-27
 
 ### Fixed

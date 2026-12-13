@@ -6,7 +6,7 @@ CONFIG_DIR="/config/OpenRGB"
 CONFIG_FILE="${CONFIG_DIR}/OpenRGB.json"
 GHOST_FILE="${CONFIG_DIR}/ghost_devices.json"
 
-mkdir -p "${CONFIG_DIR}" /etc/udev/rules.d
+mkdir -p "${CONFIG_DIR}" /config/ssh /etc/udev/rules.d
 
 # Ensure full read/write permissions for all USB and HIDRAW devices
 chmod -R a+rw /dev/hidraw* /dev/bus/usb 2>/dev/null || true
@@ -26,6 +26,19 @@ LIST_DEVICES=$(jq -r '.list_devices_on_start // true' "${OPTIONS_FILE}")
 WIZ_WHITE_STRATEGY=$(jq -r '.wiz_white_strategy // "Average"' "${OPTIONS_FILE}")
 EXTRA_ARGS=$(jq -r '.extra_args // ""' "${OPTIONS_FILE}")
 ENABLE_DDC=$(jq -r '.enable_ddc // true' "${OPTIONS_FILE}")
+DDC_INCLUDE_LOCAL=$(jq -r 'if has("ddc_include_local") then .ddc_include_local else true end' "${OPTIONS_FILE}")
+DDC_SSH_HOSTS=$(jq -r '(.ddc_ssh_hosts // []) | join(", ")' "${OPTIONS_FILE}")
+DDC_SSH_KEY_PATH=$(jq -r '.ddc_ssh_key_path // "/config/ssh/id_ed25519"' "${OPTIONS_FILE}")
+
+if [ -n "${DDC_SSH_KEY_PATH}" ] && [ -f "${DDC_SSH_KEY_PATH}" ]; then
+    chmod 600 "${DDC_SSH_KEY_PATH}" 2>/dev/null || true
+elif [ -f "/config/ssh/id_ed25519" ]; then
+    DDC_SSH_KEY_PATH="/config/ssh/id_ed25519"
+    chmod 600 "${DDC_SSH_KEY_PATH}" 2>/dev/null || true
+elif [ -f "/config/ssh/id_rsa" ]; then
+    DDC_SSH_KEY_PATH="/config/ssh/id_rsa"
+    chmod 600 "${DDC_SSH_KEY_PATH}" 2>/dev/null || true
+fi
 
 DDC_PID=""
 GHOST_PID=""
@@ -42,13 +55,16 @@ cleanup() {
 trap cleanup EXIT SIGINT SIGTERM
 
 echo "=================================================================="
-echo " Starting OpenRGB SDK Server & DDC/CI Add-on (v1.4.1)"
+echo " Starting OpenRGB SDK Server & DDC/CI App (v2.0.0)"
 echo "=================================================================="
 echo "OpenRGB Version : $(openrgb --version 2>/dev/null | head -n 1 || echo 'OpenRGB 1.0+')"
 echo "Bind Address    : ${SERVER_HOST}:${SERVER_PORT}"
 echo "Config Directory: ${CONFIG_DIR}"
 echo "I2C Bus Devices : $(ls -d /dev/i2c* 2>/dev/null | tr '\n' ' ' || echo 'None detected')"
-echo "Security Notice : For DDC/CI monitor control via /dev/i2c-*, ensure 'Protection mode' is toggled OFF (Unprotected mode) in the add-on settings."
+echo "DDC Local Scan  : ${DDC_INCLUDE_LOCAL}"
+echo "DDC SSH Hosts   : ${DDC_SSH_HOSTS:-None}"
+echo "DDC SSH Key     : ${DDC_SSH_KEY_PATH} ($([ -f "${DDC_SSH_KEY_PATH}" ] && echo 'FOUND' || echo 'NOT FOUND'))"
+echo "Security Notice : For local DDC/CI via /dev/i2c-*, ensure 'Protection mode' is OFF. Remote SSH DDC hosts work even without local I2C."
 
 # Start Generic DDC/CI Monitor Control Service if enabled
 if [ "${ENABLE_DDC}" = "true" ]; then
