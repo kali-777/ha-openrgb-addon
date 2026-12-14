@@ -14,6 +14,21 @@ configuration:
   enable_ddc:
     name: "Enable DDC/CI Monitor Control"
     description: "Enables hardware monitor control via DDC/CI (input switching, brightness, volume, mute, power)."
+  ddc_include_local:
+    name: "Scan Local HAOS I2C Buses"
+    description: "Scan local /dev/i2c-* buses on the Home Assistant host. Disable if monitors are only connected to remote SSH hosts."
+  ddc_ssh_hosts:
+    name: "Remote SSH DDC Hosts"
+    description: "List of remote Linux hosts with DDC/CI monitors (e.g. ubuntu@192.168.2.214 or user@host:port). Requires ddcutil on the remote host and key-based SSH auth."
+  ddc_ssh_key_path:
+    name: "SSH Private Key Path"
+    description: "Path inside the App container to the SSH private key (Default: /config/ssh/id_ed25519; auto-falls back to /config/ssh/id_rsa). Maps to /addon_configs/<slug>/ssh/ on HAOS."
+  ddc_ssh_use_sudo:
+    name: "Use sudo for Remote ddcutil"
+    description: "Prefix remote ddcutil commands with 'sudo -n'. Keep OFF if the remote SSH user is already in the Linux 'i2c' group."
+  ddc_preferred_bus:
+    name: "Preferred I2C Bus Number (0 = Auto)"
+    description: "Optional I2C bus number (e.g. 12 for /dev/i2c-12) used as fast-path on local HAOS or fallback on SSH hosts. Set 0 for automatic detection."
   ddc_port:
     name: "DDC REST API Port"
     description: "TCP port for the embedded DDC/CI monitor HTTP REST API (Default: 6743)."

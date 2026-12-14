@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-14
+
+### Fixed
+- **Prevent SSH `ControlPersist` Pipe Hang in Python `subprocess.run()`**:
+  - Switched remote SSH invocations to `-n -o ControlMaster=no` so background `ControlPersist` master processes cannot hold open stdout/stderr pipe descriptors and stall `ddcutil` calls until timeout, while also avoiding stale control sockets after remote host reboots.
+- **UI Translations for New SSH DDC Options**:
+  - Added friendly names and descriptions for `ddc_include_local`, `ddc_ssh_hosts`, `ddc_ssh_key_path`, `ddc_ssh_use_sudo`, and `ddc_preferred_bus` in `translations/en.yaml`.
+
+---
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

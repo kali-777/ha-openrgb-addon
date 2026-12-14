@@ -162,16 +162,13 @@ def run_ddcutil(*args, timeout=15, ssh_target=None):
         os.makedirs("/config/ssh", exist_ok=True)
         cmd = [
             "ssh",
+            "-n",
             "-p", str(ssh_target["port"]),
             "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=accept-new",
             "-o", "UserKnownHostsFile=/config/ssh/known_hosts",
             "-o", "ConnectTimeout=5",
-            "-o", "ServerAliveInterval=30",
-            "-o", "ServerAliveCountMax=3",
-            "-o", "ControlMaster=auto",
-            "-o", "ControlPersist=600",
-            "-o", "ControlPath=/tmp/ddc_ssh_%r@%h:%p",
+            "-o", "ControlMaster=no",
         ]
         key_path = None
         for candidate in (DDC_SSH_KEY_PATH, "/config/ssh/id_ed25519", "/config/ssh/id_rsa"):
